@@ -158,7 +158,9 @@ class FlociBaseContainer(DockerContainer):
                     self.get_docker_client().client, self.image
                 )
             except Exception as exc:
-                logger.debug("could not inspect image %s for base URL wrapper: %s", self.image, exc)
+                logger.warning(
+                    "could not inspect image %s for base URL wrapper: %s", self.image, exc
+                )
                 return
             entrypoint = img_ep
             if not has_explicit_command:
@@ -549,6 +551,8 @@ class _ControlPlaneWait(WaitStrategy):
         self._container = container
 
     def wait_until_ready(self, container: WaitStrategyTarget) -> None:
+        # start() always pairs FlociBaseContainer with _ControlPlaneWait; moving it
+        # leaves the container blocked waiting for the ready marker.
         self._container._inject_start_script()
         self._container._wait_for_control_plane(self._startup_timeout, self._poll_interval)
 
